@@ -30,7 +30,7 @@ main{padding:25px 0 42px}.overview{display:grid;grid-template-columns:1.25fr 1fr
 <div id="formView">
 <section class="panel" aria-label="Datos de la evaluación">
 <div class="meta"><label>Entidad o seudónimo<input data-meta="entity" maxlength="100"></label><label>Caso o alcance evaluado<input data-meta="scope" maxlength="200" placeholder="Proyecto, unidad o periodo"></label><label>Fecha de evaluación<input type="date" data-meta="date"></label></div>
-<details class="method"><summary>Cómo se calcula la madurez</summary><p>Por evidencia se toma el menor número entre sus parámetros confirmados. Si confirmas P1 y P4, el resultado es 1. Luego se toma el mínimo de las evidencias para cada área y el mínimo de las áreas para cada categoría y para el resultado global.</p><p>Completa los cinco estados de cada evidencia. Los parámetros «No aplica» requieren una justificación. Una evidencia con todos los parámetros aplicables en «No observado» vale 0. Si falta corroborar una evidencia y no tiene ningún parámetro confirmado, queda pendiente. Los bloques enteramente «No aplica» se excluyen del mínimo.</p></details>
+<details class="method"><summary>Cómo se calcula la madurez</summary><p>Por evidencia se toma el mayor nivel alcanzado de forma continua desde el parámetro 1 antes de cualquier vacío o estado distinto de «Confirmado» (incluyendo «Parcial»). Si confirmas 1, 2 y 3 sin huecos, el nivel es 3; si confirmas 1, 2 y 4, el nivel es 2. Luego se toma el mínimo de las evidencias para cada área y el mínimo de las áreas para cada categoría y para el resultado global.</p><p>Completa los cinco estados de cada evidencia. Los parámetros «No aplica» requieren una justificación. Si no hay parámetros confirmados y todos los aplicables son «No observado» o no se alcanza cadena desde 1, el nivel es 0. Los bloques enteramente «No aplica» se excluyen del mínimo.</p></details>
 </section>
 <div class="workspace"><aside class="panel sidebar"><h2>Áreas de práctica</h2><nav id="areas" aria-label="Áreas de práctica"></nav></aside><section id="areaView" aria-label="Evidencias del área"></section></div>
 <div class="footer-actions"><span class="storage" id="storageStatus" role="status">El avance se guarda en este navegador.</span><div class="actions"><button class="btn" id="reset">Reiniciar evaluación</button><button class="btn primary" id="bottomReport">Ver mini reporte</button></div></div>
@@ -87,9 +87,15 @@ function scoreEvidence(items) {
   if (!items.every(recorded)) return pending;
   const applicable = items.filter(item => item.state !== "NA");
   if (!applicable.length) return notApplicable;
-  const confirmed = items.flatMap((item, index) => item.state === "C" ? [index + 1] : []);
-  if (confirmed.length) return Math.min(...confirmed);
-  return applicable.every(item => item.state === "N") ? 0 : pending;
+  let continuousLevel = 0;
+  for (let index = 0; index < items.length; index++) {
+    if (items[index].state === "C") {
+      continuousLevel = index + 1;
+    } else {
+      break;
+    }
+  }
+  return continuousLevel;
 }
 function minimum(scores) {
   if (scores.includes(pending)) return pending;
@@ -211,7 +217,7 @@ function report() {
       if (data.notes[ev.id]?.trim()) refs.push(data.notes[ev.id].trim());
       return `<tr><td><strong>${ev.id}</strong> · ${escape(ev.title)}</td><td>${codes.join(" · ")}</td><td>${escape(refs.join("\n") || "—")}</td></tr>`;
     }).join("")}</tbody></table></div></details>
-    <p class="method">Rúbrica académica SI438. Se aplica el mínimo confirmado por evidencia y el mínimo de los resultados aplicables para las áreas, categorías y el nivel global.</p>`;
+    <p class="method">Rúbrica académica SI438. Se aplica el nivel continuo alcanzado desde el parámetro 1 por evidencia y el mínimo de los resultados aplicables para las áreas, categorías y el nivel global.</p>`;
   $("#print").addEventListener("click", () => window.print());
 }
 function showReport(visible) {

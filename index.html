@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101e34">
+<title>Evaluador de madurez CMMI</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#19283d;background:#f3f6fa;line-height:1.5;--navy:#101e34;--blue:#1749c6;--line:#dce4ef;--muted:#52657d;--soft:#edf3ff;--green:#176447}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #3169eb;outline-offset:3px}
+.wrap{width:min(1170px,calc(100% - 44px));margin:auto}.hero{background:var(--navy);color:white;padding:35px 0 30px}.hero .wrap{display:flex;align-items:end;justify-content:space-between;gap:20px}.eyebrow{font-size:.8rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:#9fbaff;margin:0 0 6px}h1,h2,h3,h4,p{margin-top:0}h1{font-size:clamp(1.85rem,4vw,2.7rem);letter-spacing:-.045em;line-height:1.1;margin-bottom:10px}.hero p:last-child{margin:0;color:#c3cfe3}.btn{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);padding:9px 15px;font-weight:650;white-space:nowrap}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn[aria-pressed=true]{border-color:#90aeff;background:var(--soft);color:#163d9c}.hero .btn[aria-pressed=true]{background:white;color:var(--blue)}.actions{display:flex;gap:9px;flex-wrap:wrap}
+main{padding:25px 0 42px}.overview{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;margin-bottom:16px}.card,.panel,.evidence{background:white;border:1px solid var(--line);border-radius:14px}.card{padding:16px 19px}.card.score{border-color:#bacdff;background:var(--soft)}.card span{display:block;font-size:.86rem;font-weight:650;color:var(--muted)}.card strong{display:block;font-size:1.48rem;letter-spacing:-.035em;margin:3px 0}.card small{display:block;color:var(--muted)}progress{width:100%;height:8px;border:0;accent-color:var(--blue);display:block;margin:6px 0}progress::-webkit-progress-bar{background:#e8eef7;border-radius:8px}progress::-webkit-progress-value{background:var(--blue);border-radius:8px}
+.panel{padding:19px;margin-bottom:18px}.meta{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:12px}label{display:block;font-size:.88rem;font-weight:650;color:#354861}input,select,textarea{display:block;width:100%;min-width:0;margin-top:4px;padding:8px 10px;border:1px solid #c8d4e5;border-radius:7px;background:white;color:#19283d}input[aria-invalid=true]{border-color:#ad5021}textarea{resize:vertical}.method{margin:12px 0 0;color:var(--muted);font-size:.89rem}summary{cursor:pointer}.method summary{font-weight:700;color:#274a8c}.method p{margin:8px 0 0}
+.workspace{display:grid;grid-template-columns:265px minmax(0,1fr);align-items:start;gap:18px}.sidebar{padding:12px;position:sticky;top:12px}.sidebar h2{font-size:1.08rem;margin:3px 6px 9px}.group{margin:12px 0 3px}.group h3{font-size:.76rem;text-transform:uppercase;letter-spacing:.055em;color:var(--muted);padding:0 7px;margin-bottom:3px;display:flex;justify-content:space-between;gap:5px}.areaBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:left;border:1px solid transparent;background:transparent;color:#273951;border-radius:8px;padding:6px 7px;font-size:.82rem}.areaBtn:hover,.areaBtn[aria-current=true]{background:var(--soft);border-color:#d5e1fc;color:#163d9c}.areaBtn .code{font-weight:750;display:block}.areaBtn .areaLabel{display:block;color:var(--muted);font-size:.78rem}.pill{display:inline-block;border-radius:20px;padding:2px 8px;background:#edf0f5;color:#435571;font-size:.78rem;font-weight:700;white-space:nowrap}.pill.done{background:#e3f5ec;color:var(--green)}.pill.zero{background:#ffebdc;color:#833b16}
+.areaHead{display:flex;justify-content:space-between;align-items:start;gap:8px;margin:3px 0 13px}.areaHead h2,#report h2{font-size:1.4rem;letter-spacing:-.025em;margin:0}.areaHead .eyebrow{color:#34549d}.muted{color:var(--muted)}.evidence{margin-bottom:10px;overflow:hidden}.evidence>summary{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}.evidence>summary::-webkit-details-marker{display:none}.evidence>summary::before{content:'+';flex:none;color:var(--blue);font-weight:800}.evidence[open]>summary::before{content:'−'}.evidence>summary span:nth-child(1){flex:1}.evidence[open]>summary{border-bottom:1px solid var(--line)}.evidenceBody{padding:13px 16px}.description{margin:0 0 8px;font-size:.9rem;color:var(--muted)}.parameter{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:start;gap:14px;border-bottom:1px solid var(--line);padding:12px 0}.parameter h4{font-size:.94rem;margin:0 0 4px}.parameter p{font-size:.84rem;color:var(--muted);margin:0}.parameter label+label{margin-top:6px}.notes{margin-top:12px}.footer-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}.storage{font-size:.83rem;color:var(--muted)}
+#reportHeader{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:14px}.callout{background:var(--soft);padding:13px;border-radius:8px;margin:12px 0}.tableWrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf2f9}#report h3{margin:19px 0 6px;font-size:1.05rem}.reportDetails{margin-top:16px}.reportDetails summary{color:var(--blue);font-weight:700}.reportDetails table{margin-top:8px}.reportDetails td:last-child{overflow-wrap:anywhere;white-space:pre-wrap}footer{margin-top:16px;font-size:.83rem;color:var(--muted)}
+@media(max-width:760px){.wrap{width:calc(100% - 26px)}.hero .wrap{align-items:start;flex-direction:column}.workspace{grid-template-columns:1fr}.sidebar{position:static}.group{display:inline-block;vertical-align:top;width:49%;padding-right:4px}.group h3{font-size:.68rem}.meta{grid-template-columns:1fr}.overview{gap:6px}.card{padding:9px}.card strong{font-size:1rem}.card span,.card small{font-size:.72rem}}
+@media(max-width:510px){.parameter{grid-template-columns:1fr;gap:8px}.parameter .fields{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:7px}.parameter label+label{margin-top:0}.group h3{flex-wrap:wrap}#reportHeader{flex-direction:column}.panel{padding:12px}}
+@media print{.hero,.overview,#formView,footer,.no-print{display:none!important}body{background:white}main{padding:0}.wrap{width:100%}#report{display:block!important;border:0;padding:0}.reportDetails{display:block}.tableWrap{overflow:visible}tr{break-inside:avoid}th,td{padding:4px}.callout{background:#edf3ff}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div><p class="eyebrow">SI438 · CMMI v3.0</p><h1>Evaluador de madurez</h1><p>Cuestionario de desarrollo y mantenimiento de software</p></div><nav class="actions" aria-label="Vistas"><button class="btn" id="formTab" aria-pressed="true">Cuestionario</button><button class="btn primary" id="reportTab" aria-pressed="false">Ver mini reporte</button></nav></div></header>
+<main class="wrap">
+<section class="overview" aria-label="Resumen de la evaluación">
+<div class="card score"><span>Madurez global</span><strong id="globalScore" aria-live="polite">Pendiente</strong><small id="globalNote">Completa las evidencias aplicables.</small></div>
+<div class="card"><span>Evidencias revisadas</span><strong id="evidenceCount">0 / 25</strong><progress id="progress" value="0" max="25" aria-label="Evidencias con todos sus parámetros registrados"></progress></div>
+<div class="card"><span>Áreas resueltas</span><strong id="areaCount">0 / 12</strong><small id="paramCount">0 de 125 parámetros registrados</small></div>
+</section>
+<div id="formView">
+<section class="panel" aria-label="Datos de la evaluación">
+<div class="meta"><label>Entidad o seudónimo<input data-meta="entity" maxlength="100"></label><label>Caso o alcance evaluado<input data-meta="scope" maxlength="200" placeholder="Proyecto, unidad o periodo"></label><label>Fecha de evaluación<input type="date" data-meta="date"></label></div>
+<details class="method"><summary>Cómo se calcula la madurez</summary><p>Por evidencia se toma el menor número entre sus parámetros confirmados. Si confirmas P1 y P4, el resultado es 1. Luego se toma el mínimo de las evidencias para cada área y el mínimo de las áreas para cada categoría y para el resultado global.</p><p>Completa los cinco estados de cada evidencia. Los parámetros «No aplica» requieren una justificación. Una evidencia con todos los parámetros aplicables en «No observado» vale 0. Si falta corroborar una evidencia y no tiene ningún parámetro confirmado, queda pendiente. Los bloques enteramente «No aplica» se excluyen del mínimo.</p></details>
+</section>
+<div class="workspace"><aside class="panel sidebar"><h2>Áreas de práctica</h2><nav id="areas" aria-label="Áreas de práctica"></nav></aside><section id="areaView" aria-label="Evidencias del área"></section></div>
+<div class="footer-actions"><span class="storage" id="storageStatus" role="status">El avance se guarda en este navegador.</span><div class="actions"><button class="btn" id="reset">Reiniciar evaluación</button><button class="btn primary" id="bottomReport">Ver mini reporte</button></div></div>
+</div>
+<section class="panel" id="report" hidden></section>
+<footer>Resultado académico calculado con la rúbrica del trabajo SI438.</footer>
+</main>
+<script type="application/json" id="questionnaire">
+[{"name":"Gestión de proyectos","areas":[{"id":"EST","name":"Estimación","evidence":[{"id":"EST-01","title":"Estimaciones de costos","description":"Presupuesto estimado, ficha de esfuerzo valorizado o cotización sustentada","parameters":[{"question":"¿Se estimó cuánto costaría ejecutar el trabajo antes de comprometerlo?","expected":"Monto fechado, presupuesto inicial o cotización preliminar."},{"question":"¿Puede reconstruirse el cálculo desde el alcance, el tamaño, el esfuerzo y las tarifas o costos unitarios, con sus supuestos?","expected":"Desglose de costos, supuestos y registro de cambios de la estimación."},{"question":"¿Se aplicó un método institucional y se usaron datos de trabajos comparables para estimar el costo?","expected":"Método vigente, referencias históricas y cálculo del proyecto."},{"question":"¿Se estimó un rango de costo con datos históricos, se contrastó con el costo real y se actuó ante una desviación significativa?","expected":"Serie de errores de estimación, rango calculado y decisión registrada."},{"question":"¿Se probó un ajuste al método y se comprobó si mejoró la exactitud en trabajos comparables?","expected":"Comparación antes y después con error de estimación y método actualizado."}]},{"id":"EST-02","title":"Estimaciones de tiempo","description":"Estimación de esfuerzo y duración, cronograma o ficha equivalente","parameters":[{"question":"¿Se estimó la duración del trabajo o de sus entregables principales?","expected":"Estimación fechada de días o fechas de entrega previstas."},{"question":"¿La estimación distingue esfuerzo y duración, y explica cómo influyen el tamaño, la capacidad y las dependencias?","expected":"Cálculo de horas o jornadas, calendario y supuestos de disponibilidad."},{"question":"¿Se empleó un método institucional y datos históricos similares para estimar o actualizar la duración?","expected":"Guía de estimación, referencias históricas y revisión de una estimación real."},{"question":"¿Se calculó la probabilidad de cumplir un hito a partir Rango o pronóstico con supuestos, de datos de variación y se usó para decidir el compromiso?","expected":"resultados reales y decisión de planificación."},{"question":"¿Se comprobó si un cambio en el método redujo el error de plazos en trabajos posteriores comparables?","expected":"Serie de error antes y después y cambio aprobado al método."}]}]},{"id":"PLAN","name":"Planificación","evidence":[{"id":"PLAN-01","title":"Acta de constitución (Project Charter)","description":"Acta, ficha de inicio, autorización o expediente equivalente","parameters":[{"question":"¿Hay un documento o registro de inicio con entregables o tareas iniciales y responsables?","expected":"Acta, ficha de inicio o ticket aprobado con responsables identificados."},{"question":"¿El inicio se vinculó con un plan viable que reconcilia recursos y estimaciones y recoge compromisos de los involucrados?","expected":"Autorización, plan vinculado y registro de conformidad o compromisos."},{"question":"¿Se aplicó el proceso institucional para el inicio y se acordaron dependencias críticas y transición a operación según el tipo de trabajo?","expected":"Plantilla institucional aplicada, acuerdos con responsables y referencias al plan."},{"question":"¿Se usaron análisis cuantitativos para ajustar los hitos o controles del plan vinculado al acta según objetivos de calidad y desempeño?","expected":"Análisis de escenarios y actualización del plan con decisión registrada."},{"question":"¿Se ajustó el proceso de inicio tras comprobar en proyectos comparables que el cambio redujo retrasos o retrabajo de arranque?","expected":"Medición antes y después, mejora aprobada y registro de adopción."}]},{"id":"PLAN-02","title":"Caso de negocio (Business Case)","description":"Caso de negocio, informe de sustento o justificación institucional","parameters":[{"question":"¿Se registró la necesidad y lo que se espera lograr con el trabajo propuesto?","expected":"Solicitud, ficha de justificación o informe de necesidad."},{"question":"¿La justificación compara opciones factibles y conecta la opción elegida con recursos, alcance y compromisos del plan?","expected":"Sustento de la decisión y plan con costos, calendario y responsables."},{"question":"¿Se usaron criterios institucionales y datos de proyectos previos para revisar la viabilidad y actualizar el plan si cambian los supuestos?","expected":"Criterios vigentes, fuente histórica y registro de actualización."},{"question":"¿Se cuantificó la incertidumbre de las opciones y se ajustó el proceso del proyecto para proteger objetivos de desempeño?","expected":"Análisis de sensibilidad o escenarios cuantificados y decisión de ajuste."},{"question":"¿Se contrastaron beneficios previstos y observados y se comprobó que actualizar los criterios mejoró decisiones posteriores?","expected":"Resultados de beneficios, ajuste de criterios y evidencia de su efecto."}]},{"id":"PLAN-03","title":"Lista priorizada de trabajo (Product Backlog)","description":"Backlog, lista de entregables o tablero de trabajo","parameters":[{"question":"¿Existe una lista de trabajo previsto con responsables Tablero, listado de entregables o identificables?","expected":"registro de tareas asignadas."},{"question":"¿Se revisan prioridades, dependencias y capacidad antes de comprometer fechas o entregas?","expected":"Historial de priorización, revisión de capacidad y acuerdos de planificación."},{"question":"¿Se aplican criterios institucionales para mantener la lista y negociar dependencias críticas con las áreas implicadas?","expected":"Reglas vigentes, acuerdos interáreas e historial del tablero."},{"question":"¿Se utilizó la variabilidad histórica del flujo para ajustar un compromiso de entrega o una regla de planificación?","expected":"Pronóstico documentado, actualización del plan y decisión registrada."},{"question":"¿Se ensayó un cambio de priorización o de capacidad Comparación de entregas y se comprobó su efecto en la predictibilidad de las equivalentes y regla de planificación entregas?","expected":"actualizada."}]},{"id":"PLAN-04","title":"Matriz de trazabilidad para la planificación","description":"Relación entre requisitos, trabajo previsto, hitos y responsables","parameters":[{"question":"¿Se puede identificar qué tareas o entregables del plan atienden un requisito seleccionado?","expected":"Plan, tablero o matriz con identificadores enlazados."},{"question":"¿Al cambiar ese requisito se revisaron tareas, hitos, recursos y responsables, y se obtuvo conformidad sobre el ajuste?","expected":"Solicitud de cambio, análisis de impacto y plan revisado con acuerdos."},{"question":"¿Se aplica una regla institucional para mantener consistentes requisitos y plan, y negociar dependencias que afectan hitos?","expected":"Regla vigente y actualización trazable en proyectos de distinto tipo."},{"question":"¿Se cuantificó el efecto de cambios de alcance en fechas o capacidad y se ajustó el plan frente a objetivos de desempeño?","expected":"Análisis del impacto acumulado o por escenarios y decisión registrada."},{"question":"¿Se comprobó si cambiar el control de impacto redujo compromisos omitidos o replanificaciones tardías?","expected":"Resultados comparables y procedimiento de planificación revisado."}]}]},{"id":"MC","name":"Monitoreo y control","evidence":[{"id":"MC-01","title":"Actas de seguimiento y control","description":"Acta, minuta o registro de acuerdos y acciones","parameters":[{"question":"¿Se registran tareas completadas y problemas tratados en las reuniones de seguimiento?","expected":"Minuta, ticket o registro de una acción surgida del seguimiento."},{"question":"¿Las desviaciones relevantes generan acciones con responsable, plazo y evidencia de cierre?","expected":"Acta con compromisos, seguimiento de pendientes y constancia de cierre."},{"question":"¿Se usa un procedimiento institucional para escalar dependencias críticas y resolverlas con las áreas afectadas?","expected":"Reglas de escalamiento y ejemplo de resolución con participantes y fechas."},{"question":"¿Se usaron series de desviaciones o tiempos de resolución para ajustar umbrales de intervención y actuar antes del atraso?","expected":"Análisis histórico y registro de intervenciones basadas en alertas."},{"question":"¿Se verificó si un cambio en el seguimiento redujo la reincidencia o el tiempo de resolución de problemas?","expected":"Comparación antes y después y procedimiento de seguimiento actualizado."}]},{"id":"MC-02","title":"Informes de avance","description":"Informe de avance, tablero de control o reporte periódico","parameters":[{"question":"¿El equipo reporta periódicamente el avance real de tareas o entregables?","expected":"Informe fechado o historial de un tablero de seguimiento."},{"question":"¿Se compara avance real con lo planeado en plazo, esfuerzo y presupuesto aplicable, y se documentan decisiones correctivas?","expected":"Reporte con línea base, desviaciones y acciones vinculadas."},{"question":"¿Se usa un formato institucional que incluye compromisos, dependencias y seguimiento de la entrega a operación cuando corresponde?","expected":"Formato vigente, reportes de distintos proyectos y registro de seguimiento a la transición."},{"question":"¿Se pronostican desviaciones con datos de desempeño y se ajusta la ejecución antes de incumplir un hito?","expected":"Pronóstico de avance, supuestos, contraste con resultados y acción tomada."},{"question":"¿Se comprobó si una mejora en los informes permitió detectar desviaciones antes o redujo incumplimientos?","expected":"Serie de alertas y cumplimiento, evaluación de efecto y ajuste adoptado."}]}]},{"id":"RSK","name":"Gestión de riesgos y oportunidades","evidence":[{"id":"RSK-01","title":"Matriz de riesgos y oportunidades","description":"Registro vivo de riesgos, oportunidades y respuestas","parameters":[{"question":"¿El equipo identifica, registra y actualiza riesgos y oportunidades del trabajo?","expected":"Registro fechado con ejemplos y cambios de estado."},{"question":"¿Se valora el impacto y la probabilidad o el beneficio esperado, se asignan responsables y se comunica el seguimiento?","expected":"Matriz con análisis, responsables, revisión y comunicación."},{"question":"¿Se aplican categorías y umbrales institucionales y se ejecutan respuestas planificadas para riesgos y oportunidades priorizados?","expected":"Estrategia vigente, matriz y evidencia de una respuesta ejecutada."},{"question":"¿Se estimó exposición, pérdida o beneficio con datos y escenarios, y se cambió una prioridad o respuesta por ese análisis?","expected":"Análisis cuantitativo y decisión sobre exposición, mitigación o aprovechamiento."},{"question":"¿Se revisó si las respuestas redujeron impactos o capturaron beneficios y se actualizaron las reglas con resultados comparables?","expected":"Medición antes y después y estrategia o umbrales revisados."}]}]}]},{"name":"Ingeniería de software","areas":[{"id":"RDM","name":"Desarrollo y gestión de requisitos","evidence":[{"id":"RDM-01","title":"Matriz de historias de usuario y requisitos","description":"Historias, casos de uso o catálogo de requisitos con enlaces","parameters":[{"question":"¿Se registran las necesidades o requisitos del trabajo con un identificador y su fuente?","expected":"Historia, caso de uso o requisito vinculado a una solicitud o acta."},{"question":"¿Se confirman y priorizan requisitos con usuarios y equipo, y es posible recorrer los enlaces en ambos sentidos entre requisito e implementación o prueba?","expected":"Aprobaciones, criterios de aceptación y recorrido requisito ↔ actividad o producto de trabajo."},{"question":"¿Se mantienen requisitos de componentes e interfaces y se validan con escenarios operativos, incluidos los cambios de mantenimiento?","expected":"Especificaciones actualizadas y acta o prototipo de validación de un escenario."},{"question":"¿Se analizaron datos de requisitos volátiles, defectos o retrabajo y se usaron para controlar una fuente de cambios tardíos?","expected":"Serie segmentada por causa, criterio de intervención y decisión respaldada."},{"question":"¿Se verificó que una mejora del levantamiento o la trazabilidad redujo ambigüedad, retrabajo o requisitos sin verificar?","expected":"Medición de casos comparables y mejora incorporada al flujo de requisitos."}]}]},{"id":"TS","name":"Solución técnica","evidence":[{"id":"TS-01","title":"Diagramas C4 o arquitectura equivalente","description":"Vistas de contexto, contenedores, componentes o documento de arquitectura","parameters":[{"question":"¿Se puede mostrar cómo la solución implementada atiende un requisito mediante un esquema o una vista técnica?","expected":"Esquema, diagrama o documento vinculado a un requisito y a una versión implementada."},{"question":"¿Se revisó que el diseño cubra los requisitos y se actualizaron las vistas y documentación de uso o soporte tras los hallazgos?","expected":"Vistas vigentes, revisión de diseño, correcciones y guía de uso o soporte."},{"question":"¿Las vistas documentan interfaces según criterios establecidos y se mantienen alineadas con la implementación a medida que cambia?","expected":"Criterios de interfaces, diagramas versionados y ejemplo de cambio sincronizado."},{"question":"¿Se emplearon mediciones de carga, latencia o disponibilidad para ajustar un componente frente a objetivos técnicos?","expected":"Pruebas de desempeño, comparación con objetivos y versión del diseño ajustado."},{"question":"¿Se comprobó que una mejora arquitectónica logró el efecto esperado en operación y se incorporó el aprendizaje al estándar?","expected":"Medición comparable antes y después y patrón o guía actualizados."}]},{"id":"TS-02","title":"Registro de decisiones de diseño","description":"Acta técnica, registro de decisiones arquitectónicas o evaluación de alternativas","parameters":[{"question":"¿Puede explicarse una decisión técnica de la solución Nota de diseño, ticket, prototipo o y qué requisito atendió?","expected":"decisión registrada."},{"question":"¿Se evaluó el diseño elegido y quedaron registrados los problemas y los cambios aplicados para resolverlos?","expected":"Revisión técnica y cambios en diseño o implementación asociados."},{"question":"¿Se compararon alternativas con criterios definidos y se evaluó construir, adquirir o reutilizar cuando era pertinente?","expected":"Matriz de decisión o acta con criterios, alternativas y justificación."},{"question":"¿Se midieron alternativas bajo condiciones equivalentes y se seleccionó una opción según objetivos cuantificados?","expected":"Resultados de prototipos comparables, umbrales y decisión documentada."},{"question":"¿Se contrastaron los resultados operativos con lo previsto y se validó una mejora posterior de los criterios de diseño?","expected":"Revisión posterior, comparación cuantitativa y criterios ajustados con efecto observado."}]}]},{"id":"PI","name":"Integración del producto","evidence":[{"id":"PI-01","title":"Informes o actas de integración","description":"Informe de integración, registro de ensamblaje o ejecución de un flujo de integración","parameters":[{"question":"¿Se puede identificar qué componentes se ensamblaron y qué versión de la solución se entregó?","expected":"Informe, registro de una ejecución o entrega con componentes y versión."},{"question":"¿Se sigue una estrategia con ambiente, secuencia y criterios de entrada y salida, verificando componentes y resultado integrado?","expected":"Plan de integración, ambiente de prueba, lista de verificación y resultado."},{"question":"¿Se revisan versiones de las interfaces, se valida su conformidad antes de integrar y se comprueba la compatibilidad del conjunto?","expected":"Contratos vigentes, comprobaciones previas y resultado de compatibilidad."},{"question":"¿Se usó el histórico de fallos o tiempos de integración para ajustar criterios de aceptación o priorizar integraciones de mayor riesgo?","expected":"Serie de ejecuciones, umbral adoptado y decisiones respaldadas."},{"question":"¿Se verificó que una mejora en el ensamblaje o en los contratos redujo fallos de integración o retrabajo?","expected":"Comparación de ejecuciones comparables y estrategia actualizada."}]}]},{"id":"VV","name":"Verificación y validación","evidence":[{"id":"VV-01","title":"Pruebas unitarias","description":"Casos ejecutados y resultados de verificación de componentes","parameters":[{"question":"¿Se ha comprobado el comportamiento de un componente aislado y se conserva el resultado?","expected":"Caso unitario manual o automatizado, con resultado y componente identificado."},{"question":"¿Se seleccionan componentes y métodos, se prepara el entorno y se repite la prueba después de corregir un fallo?","expected":"Procedimiento, datos de prueba, defecto y resultado de reejecución."},{"question":"¿Se aplican criterios comunes de verificación según la criticidad y se analizan y comunican resultados y excepciones?","expected":"Criterios, ejecuciones, análisis de resultados y comunicación al equipo."},{"question":"¿Se emplearon datos de defectos escapados o fallas recurrentes para ajustar el alcance de las pruebas?","expected":"Serie por componente o criticidad y decisión documentada."},{"question":"¿Se comprobó si un cambio en la estrategia unitaria redujo regresiones o escapes sin degradar el objetivo de entrega?","expected":"Resultados comparables y estrategia actualizada tras verificar el efecto."}]},{"id":"VV-02","title":"Pruebas integrales y de sistema","description":"Plan, casos, resultados e incidencias de pruebas de extremo a extremo","parameters":[{"question":"¿Se verificó un flujo completo frente a los requisitos y quedaron registrados sus resultados?","expected":"Caso ejecutado, resultado esperado y obtenido, y versión probada."},{"question":"¿Se eligieron flujos, métodos, entornos y datos; se registraron defectos y se repitieron pruebas tras corregirlos?","expected":"Plan, conjunto de datos, incidencias y evidencia de regresión."},{"question":"¿Se aplican criterios consistentes para aprobar flujos críticos y se comunican resultados y defectos pendientes a los responsables?","expected":"Criterios acordados, informe de resultados y decisión de liberación."},{"question":"¿Se usaron tasas de defectos o tiempos de ejecución para elegir escenarios críticos y ajustar el plan de pruebas?","expected":"Tendencias por flujo, criterios cuantitativos y decisión documentada."},{"question":"¿Se midió si una mejora en las pruebas integrales redujo fallas posteriores a la entrega en flujos comparables?","expected":"Histórico de escapes y actualización del conjunto de pruebas."}]},{"id":"VV-03","title":"Validación con usuarios","description":"Acta de aceptación, prueba de usuario o demostración validada en condiciones representativas","parameters":[{"question":"¿El usuario confirmó que un flujo satisface su necesidad en condiciones de uso definidas?","expected":"Resultado de validación comunicado y conformidad u observaciones del usuario."},{"question":"¿Se eligieron usuarios, escenarios y entorno representativos, y se repitió la validación tras corregir observaciones?","expected":"Plan de validación, evidencias de ejecución y cierre de observaciones."},{"question":"¿Se aplican criterios de aceptación acordados y se analizan y comunican resultados antes del cierre o la liberación?","expected":"Criterios, escenarios ejecutados, informe y aceptación o decisión documentada."},{"question":"¿Se usaron datos de éxito de tareas, errores de uso o tiempos para ajustar los escenarios o decidir la aceptación?","expected":"Mediciones, umbrales y decisión registrada."},{"question":"¿Se comprobó que una mejora del proceso de validación redujo rechazos, incidencias de uso o correcciones posteriores?","expected":"Comparación en entregas similares y protocolo de validación actualizado."}]}]}]},{"name":"Aseguramiento de la calidad","areas":[{"id":"PQA","name":"Aseguramiento de la calidad de procesos","evidence":[{"id":"PQA-01","title":"Informes o actas de auditoría de procesos","description":"Evaluación objetiva, hallazgos, escalamiento y cierre","parameters":[{"question":"¿Se identificó y atendió un incumplimiento de un proceso o de un producto de trabajo?","expected":"Registro del hallazgo, criterio afectado y acción realizada."},{"question":"¿Existe un plan de aseguramiento basado en antecedentes de calidad, y se evalúa con objetividad, evaluador, comunicación y evidencia criterios explícitos y verificación de cierres?","expected":"Plan de QA, informe con criterios y de cierre."},{"question":"¿Se registran las oportunidades de mejora detectadas durante las evaluaciones y se derivan a responsables?","expected":"Registro consolidado y ejemplo de una oportunidad comunicada o derivada."},{"question":"¿Se usaron tasas de reincidencia o tiempos de cierre para ajustar el muestreo de auditoría o el escalamiento?","expected":"Tendencias comparables, regla de priorización y decisión registrada."},{"question":"¿Se verificó que una mejora derivada de auditoría redujo incumplimientos recurrentes y se actualizó el proceso?","expected":"Comparación ajustada por alcance de evaluación, acción y procedimiento actualizado."}]},{"id":"PQA-02","title":"Métricas de aseguramiento de calidad","description":"Medidas de conformidad, hallazgos y eficacia de acciones","parameters":[{"question":"¿Se registra alguna medida de conformidad o de hallazgos de calidad del proceso?","expected":"Registro o reporte con periodo y resultado."},{"question":"¿Las medidas tienen fórmula, fuente y responsable, y se usan para planificar evaluaciones o gestionar no conformidades?","expected":"Definiciones, mediciones históricas, plan de QA y acción documentada."},{"question":"¿Se usan resultados de calidad para identificar y registrar oportunidades de mejora de procesos o productos de trabajo?","expected":"Análisis de resultados y oportunidad registrada con su origen."},{"question":"¿Se analizó la variación de medidas de conformidad o de cierre y se actuó ante una señal definida?","expected":"Serie, método de análisis, señal y acción de aseguramiento."},{"question":"¿Se comprobó el efecto de una acción preventiva sobre recurrencia o cumplimiento sostenido y se ajustó el plan de QA?","expected":"Evaluación del efecto y plan de QA revisado con seguimiento."}]}]},{"id":"PR","name":"Revisiones por pares","evidence":[{"id":"PR-01","title":"Revisiones de código por pares","description":"Solicitud de cambios revisada, registro de inspección o revisión equivalente","parameters":[{"question":"¿Otra persona del equipo revisó un cambio de código y dejó constancia del resultado o de los problemas encontrados?","expected":"Solicitud de cambios con revisor, comentarios y resultado."},{"question":"¿Se seleccionan cambios para revisión mediante un procedimiento y se verifica la resolución de las observaciones antes de aprobarlos?","expected":"Criterios de selección, lista de revisión, comentarios resueltos y aprobación."},{"question":"¿Con un enfoque común se consolidan y analizan resultados de revisión para orientar acciones en los equipos?","expected":"Guía institucional, datos de revisiones y análisis compartido."},{"question":"¿Se analizaron tasas de hallazgos o escapes por tipo de cambio y se ajustó el esfuerzo de revisión?","expected":"Datos comparables y decisión sobre profundidad o muestreo de revisiones."},{"question":"¿Se comprobó que un cambio en la revisión redujo defectos posteriores con un tiempo de revisión aceptable?","expected":"Comparación antes y después y guía de revisión actualizada."}]},{"id":"PR-02","title":"Informes o actas de revisión por pares","description":"Registro de hallazgos de revisión de código, diseño, requisitos u otros entregables","parameters":[{"question":"¿Se documentan el producto revisado, sus revisores y los hallazgos de una revisión entre pares?","expected":"Acta o registro con fecha, producto, revisores y resultado."},{"question":"¿La revisión usa criterios y materiales definidos, y cada hallazgo puede seguirse hasta su corrección o disposición?","expected":"Lista de verificación, hallazgos, responsables y evidencia de cierre."},{"question":"¿Se analizan los resultados de revisiones de acuerdo con un enfoque institucional y se comunican aprendizajes a otros equipos?","expected":"Datos consolidados, análisis y comunicación o acuerdo de mejora."},{"question":"¿Se usó la densidad o severidad de hallazgos para decidir qué artefactos debían revisarse con mayor profundidad?","expected":"Serie con unidades comparables, criterio y selección documentada."},{"question":"¿Se midió si un cambio de materiales o preparación de revisores redujo hallazgos repetidos o escapes?","expected":"Medición en revisiones comparables y materiales actualizados."}]}]},{"id":"CM","name":"Gestión de la configuración","evidence":[{"id":"CM-01","title":"Repositorios y elementos de configuración","description":"Repositorio de código, scripts, documentos o configuraciones controladas","parameters":[{"question":"¿Se conservan versiones identificables de los elementos de trabajo en un repositorio o mecanismo de control?","expected":"Historial de versiones de código, scripts u otro elemento."},{"question":"¿Se identifican los elementos a controlar y se gestionan permisos y cambios de una línea base reproducible?","expected":"Inventario, reglas de cambio y evidencia de una línea base reproducida."},{"question":"¿Se aplican reglas institucionales consistentes para repositorios, elementos y excepciones entre desarrollo y mantenimiento?","expected":"Política vigente y ejemplos de aplicación en ambos tipos de trabajo."},{"question":"¿Se analizan cambios no autorizados o fallos de reconstrucción y se ajustan los controles ante señales definidas?","expected":"Serie de incidentes, criterio de intervención y cambios de control."},{"question":"¿Se comprobó que un cambio en los controles mejoró la reproducibilidad o redujo cambios sin autorización?","expected":"Comparación en liberaciones similares y política actualizada."}]},{"id":"CM-02","title":"Informes de versionamiento","description":"Notas de versión, informes de liberación o historial de versiones","parameters":[{"question":"¿Se puede distinguir la versión liberada de la anterior Etiqueta, nota de versión o historial de y ubicar sus cambios principales?","expected":"liberación."},{"question":"¿Se describe la composición de la línea base y se audita que los artefactos y cambios autorizados coincidan con lo liberado?","expected":"Manifiesto o informe, solicitudes aprobadas y auditoría de configuración."},{"question":"¿Existe una convención institucional para versionar y describir liberaciones, y se usa de forma consistente entre proyectos?","expected":"Convención vigente y muestras de informes o manifiestos liberados."},{"question":"¿Se usó la frecuencia de discrepancias entre repositorio y despliegue para ajustar controles de liberación?","expected":"Serie comparable, criterio de control y decisión registrada."},{"question":"¿Se verificó que el cambio aplicado redujo discrepancias o errores de identificación de versiones?","expected":"Resultados antes y después y procedimiento actualizado."}]},{"id":"CM-03","title":"Trazabilidad de cambios y liberaciones","description":"Relación entre solicitud, aprobación, artefacto, línea base y versión desplegada","parameters":[{"question":"¿Se puede relacionar una modificación versionada con su solicitud o motivo de cambio?","expected":"Ticket, historial o enlace con identificadores verificables."},{"question":"¿Se puede reconstruir qué se aprobó, qué elementos cambiaron y en qué línea base o versión se liberaron?","expected":"Solicitud aprobada, historial y manifiesto o registro de despliegue que coincidan."},{"question":"¿Se mantienen reglas institucionales que permiten reconstruir ese seguimiento en distintos sistemas o tipos de mantenimiento?","expected":"Reglas de identificación y dos recorridos completos con evidencias."},{"question":"¿Se midió la proporción de cambios sin trazabilidad completa y se corrigieron los puntos de ruptura recurrentes?","expected":"Muestreo, tasa, análisis y decisión correctiva."},{"question":"¿Se comprobó que la mejora redujo enlaces incompletos o el tiempo para investigar una liberación?","expected":"Resultados comparables y control de trazabilidad actualizado."}]}]}]},{"name":"Desempeño","areas":[{"id":"MPM","name":"Gestión del desempeño y la medición","evidence":[{"id":"MPM-01","title":"Indicadores y métricas de desempeño","description":"Fichas técnicas, objetivos, tablero y repositorio de medición","parameters":[{"question":"¿Se recopilan medidas de desempeño y se identifica al menos un problema atendido con ellas?","expected":"Serie básica, reporte o tablero y registro de la acción."},{"question":"¿Cada indicador tiene objetivo, definición operativa, fuente y frecuencia, y se toman acciones según sus resultados?","expected":"Fichas, meta, registros de medición y decisión documentada."},{"question":"¿La organización alinea indicadores con sus objetivos, controla la calidad de datos, conserva resultados y los comunica periódicamente?","expected":"Catálogo y repositorio institucionales, controles de datos e informe comunicado."},{"question":"¿Se establecieron líneas base o modelos con técnicas estadísticas para predecir objetivos de calidad o desempeño?","expected":"Datos históricos, análisis de variación, línea base o modelo y decisiones."},{"question":"¿Se eligió una mejora por su efecto previsto en un objetivo institucional, se implementó y se comprobó su impacto real?","expected":"Propuestas evaluadas cuantitativamente, resultado posterior y decisión de adopción."}]},{"id":"MPM-02","title":"Variables de desempeño del avance","description":"Datos de plazo, esfuerzo, flujo, entregas o retrabajo usados para analizar desempeño","parameters":[{"question":"¿Se registran variables de avance con fecha y unidad, como tiempos de ciclo, esfuerzo o entregables terminados?","expected":"Serie de observaciones con fecha, fuente y unidad."},{"question":"¿Se definen reglas de captura y cálculo, y se analizan variaciones que afectan el objetivo de desempeño del trabajo?","expected":"Diccionario de variables, datos y análisis con acciones."},{"question":"¿Se comprueba la calidad y comparabilidad de los datos entre proyectos y se usan para detectar necesidades de mejora?","expected":"Reglas de segmentación, registros validados y revisión de desempeño."},{"question":"¿Se usan variables comparables en un modelo o línea base para predecir un resultado y actuar ante el riesgo de incumplimiento?","expected":"Serie histórica, modelo o línea base, pronóstico y acción documentada."},{"question":"¿Se probaron cambios al proceso y se verificó su impacto sostenido en las variables y objetivos de desempeño?","expected":"Comparación controlada o equivalente, seguimiento y mejora adoptada."}]}]}]}]
+</script>
+<script>
+"use strict";
+const groups = JSON.parse(document.querySelector("#questionnaire").textContent);
+const areas = groups.flatMap(group => group.areas);
+const evidence = areas.flatMap(area => area.evidence);
+const key = "si438-madurez-v1";
+const states = {
+  "": "Seleccionar estado",
+  C: "C · Confirmado",
+  P: "P · Parcial",
+  N: "N · No observado",
+  NV: "NV · No verificado",
+  NA: "NA · No aplica"
+};
+const empty = () => ({meta: {entity: "DEPRO", scope: "", date: ""}, answers: {}, notes: {}});
+const $ = selector => document.querySelector(selector);
+const pending = "Pendiente";
+const notApplicable = "No aplica";
+function read() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(key));
+    if (stored) return {...empty(), ...stored};
+  } catch {}
+  return empty();
+}
+let data = read();
+let current = areas[0].id;
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    $("#storageStatus").textContent = "Avance guardado en este navegador.";
+  } catch {
+    $("#storageStatus").textContent = "El navegador no permite guardar el avance. Mantén abierta esta pestaña.";
+  }
+}
+function answer(id, index) {
+  return data.answers[id]?.[index] ?? {state: "", reference: ""};
+}
+function recorded(item) {
+  return Boolean(item.state && (item.state !== "NA" || item.reference.trim()));
+}
+function scoreEvidence(items) {
+  if (!items.every(recorded)) return pending;
+  const applicable = items.filter(item => item.state !== "NA");
+  if (!applicable.length) return notApplicable;
+  const confirmed = items.flatMap((item, index) => item.state === "C" ? [index + 1] : []);
+  if (confirmed.length) return Math.min(...confirmed);
+  return applicable.every(item => item.state === "N") ? 0 : pending;
+}
+function minimum(scores) {
+  if (scores.includes(pending)) return pending;
+  const levels = scores.filter(Number.isInteger);
+  return levels.length ? Math.min(...levels) : notApplicable;
+}
+function calculate() {
+  const details = Object.fromEntries(evidence.map(ev => {
+    const answers = ev.parameters.map((_, index) => answer(ev.id, index));
+    return [ev.id, {answers, recorded: answers.filter(recorded).length, score: scoreEvidence(answers)}];
+  }));
+  const areaScores = Object.fromEntries(areas.map(area =>
+    [area.id, minimum(area.evidence.map(ev => details[ev.id].score))]));
+  const categoryScores = groups.map(group => minimum(group.areas.map(area => areaScores[area.id])));
+  return {details, areaScores, categoryScores, global: minimum(Object.values(areaScores))};
+}
+function escape(value = "") {
+  return String(value).replace(/[&<>"']/g, match =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[match]);
+}
+const scoreLabel = score => Number.isInteger(score) ? "Nivel " + score : score;
+function setPill(node, score) {
+  node.textContent = scoreLabel(score);
+  node.className = "pill" + (score === 0 ? " zero" : Number.isInteger(score) ? " done" : "");
+}
+function mountNav() {
+  $("#areas").innerHTML = groups.map((group, index) => `
+    <div class="group"><h3>${group.name}<span id="category-${index}"></span></h3>
+    ${group.areas.map(area => `<button class="areaBtn" data-area="${area.id}">
+      <span><span class="code">${area.id}</span><span class="areaLabel">${area.name}</span></span>
+      <span id="score-${area.id}" class="pill"></span></button>`).join("")}</div>`).join("");
+}
+function renderArea() {
+  const area = areas.find(item => item.id === current);
+  $("#areaView").innerHTML = `
+    <div class="areaHead"><div><p class="eyebrow">${area.id}</p><h2 tabindex="-1" id="areaTitle">${area.name}</h2></div><span id="currentScore" class="pill"></span></div>
+    ${area.evidence.map((ev, index) => `<details class="evidence" ${index === 0 ? "open" : ""}>
+      <summary><span><strong>${ev.id}</strong> · ${escape(ev.title)}</span><span id="ev-${ev.id}" class="pill"></span></summary>
+      <div class="evidenceBody"><p class="description">${escape(ev.description)}</p>
+      ${ev.parameters.map((parameter, idx) => {
+        const item = answer(ev.id, idx);
+        return `<div class="parameter"><div><h4>P${idx + 1} · ${escape(parameter.question)}</h4>
+          <p><strong>Evidencia esperada</strong> · ${escape(parameter.expected)}</p></div>
+          <div class="fields"><label>Estado P${idx + 1}<select data-id="${ev.id}" data-index="${idx}" data-field="state">
+          ${Object.entries(states).map(([value, label]) => `<option value="${value}" ${value === item.state ? "selected" : ""}>${label}</option>`).join("")}
+          </select></label><label><span>${item.state === "NA" ? "Justificación requerida" : "Referencia o ID"}</span>
+          <input data-id="${ev.id}" data-index="${idx}" data-field="reference" maxlength="250" aria-invalid="${item.state === "NA" && !item.reference.trim()}" value="${escape(item.reference)}"></label></div></div>`;
+      }).join("")}
+      <label class="notes">Hallazgo, caso o nota de seguimiento<textarea rows="2" maxlength="750" data-note="${ev.id}">${escape(data.notes[ev.id])}</textarea></label>
+      </div></details>`).join("")}
+    <div class="actions no-print" id="areaSteps"></div>`;
+  const position = areas.indexOf(area);
+  const neighbors = [[areas[position - 1], "Área anterior"], [areas[position + 1], "Siguiente área"]];
+  $("#areaSteps").innerHTML = neighbors.map(([neighbor, label]) => neighbor ?
+    `<button class="btn" data-area="${neighbor.id}">${label} · ${neighbor.id}</button>` : "").join("");
+  for (const button of document.querySelectorAll(".areaBtn")) {
+    button.setAttribute("aria-current", String(button.dataset.area === current));
+  }
+  refresh();
+}
+function bottlenecks(result) {
+  return Number.isInteger(result.global) ? areas.filter(area => result.areaScores[area.id] === result.global) : [];
+}
+function refresh() {
+  const result = calculate();
+  const rows = Object.values(result.details);
+  const reviewed = rows.filter(row => row.recorded === 5).length;
+  const resolved = Object.values(result.areaScores).filter(score => score !== pending).length;
+  $("#globalScore").textContent = scoreLabel(result.global);
+  const lowest = bottlenecks(result);
+  $("#globalNote").textContent = lowest.length ? "Áreas con el mínimo: " + lowest.map(area => area.id).join(", ") :
+    result.global === pending ? "Completa o corrobora las evidencias pendientes." : "Todas las áreas quedaron fuera del alcance.";
+  $("#evidenceCount").textContent = reviewed + " / " + evidence.length;
+  $("#progress").value = reviewed;
+  $("#areaCount").textContent = resolved + " / " + areas.length;
+  $("#paramCount").textContent = rows.reduce((sum, row) => sum + row.recorded, 0) + " de 125 parámetros registrados";
+  for (const [id, score] of Object.entries(result.areaScores)) setPill($("#score-" + id), score);
+  result.categoryScores.forEach((score, index) => {
+    $("#category-" + index).textContent = Number.isInteger(score) ? String(score) : score === notApplicable ? "NA" : "—";
+  });
+  setPill($("#currentScore"), result.areaScores[current]);
+  for (const [id, row] of Object.entries(result.details)) {
+    const chip = $("#ev-" + id);
+    if (chip) {
+      setPill(chip, row.score);
+      if (row.recorded < 5) chip.textContent = row.recorded + " / 5";
+    }
+  }
+  return result;
+}
+function report() {
+  const result = refresh();
+  const lowest = bottlenecks(result);
+  const remaining = evidence.filter(ev => result.details[ev.id].score === pending);
+  const summary = lowest.length ?
+    "Áreas que fijan el resultado global: " + lowest.map(area => area.id + " (" +
+      area.evidence.filter(ev => result.details[ev.id].score === result.global).map(ev => ev.id).join(", ") + ")").join(" · ") + "." :
+    remaining.length ? "Evidencias por completar o corroborar: " + remaining.map(ev => ev.id).join(", ") + "." :
+    "Todas las áreas quedaron fuera del alcance.";
+  $("#report").innerHTML = `
+    <div id="reportHeader"><div><h2 tabindex="-1" id="reportTitle">Mini reporte de madurez</h2>
+    <p class="muted">${escape(data.meta.entity.trim() || "Entidad sin especificar")} · ${escape(data.meta.scope.trim() || "Alcance sin registrar")}${data.meta.date ? " · " + escape(data.meta.date.split("-").reverse().join("/")) : ""}</p></div>
+    <button class="btn primary no-print" id="print">Imprimir / Guardar PDF</button></div>
+    <div class="callout"><strong>Madurez global · ${scoreLabel(result.global)}</strong><br>${escape(summary)}</div>
+    <div class="tableWrap"><table><thead><tr><th>Categoría y nivel</th><th>Área de práctica</th><th>Nivel del área</th><th>Evidencias y niveles</th></tr></thead><tbody>
+    ${groups.map((group, index) => group.areas.map((area, position) => `<tr>
+      ${position ? "" : `<td rowspan="${group.areas.length}"><strong>${group.name}</strong><br>${scoreLabel(result.categoryScores[index])}</td>`}
+      <td><strong>${area.id}</strong> · ${area.name}</td><td>${scoreLabel(result.areaScores[area.id])}</td>
+      <td>${area.evidence.map(ev => ev.id + " · " + scoreLabel(result.details[ev.id].score)).join("<br>")}</td>
+    </tr>`).join("")).join("")}</tbody></table></div>
+    <details class="reportDetails" open><summary>Estados y respaldo por evidencia</summary>
+    <div class="tableWrap"><table><thead><tr><th>Evidencia</th><th>Estados por parámetro</th><th>Referencias y hallazgos</th></tr></thead><tbody>
+    ${evidence.map(ev => {
+      const row = result.details[ev.id];
+      const codes = row.answers.map((item, index) => "P" + (index + 1) + " " +
+        (!item.state ? "—" : item.state === "NA" && !recorded(item) ? "NA sin justificar" : item.state));
+      const refs = row.answers.flatMap((item, index) => item.reference.trim() ?
+        ["P" + (index + 1) + " · " + item.reference.trim()] : []);
+      if (data.notes[ev.id]?.trim()) refs.push(data.notes[ev.id].trim());
+      return `<tr><td><strong>${ev.id}</strong> · ${escape(ev.title)}</td><td>${codes.join(" · ")}</td><td>${escape(refs.join("\n") || "—")}</td></tr>`;
+    }).join("")}</tbody></table></div></details>
+    <p class="method">Rúbrica académica SI438. Se aplica el mínimo confirmado por evidencia y el mínimo de los resultados aplicables para las áreas, categorías y el nivel global.</p>`;
+  $("#print").addEventListener("click", () => window.print());
+}
+function showReport(visible) {
+  if (visible) report();
+  $("#report").hidden = !visible;
+  $("#formView").hidden = visible;
+  $("#reportTab").setAttribute("aria-pressed", String(visible));
+  $("#formTab").setAttribute("aria-pressed", String(!visible));
+  $(visible ? "#reportTitle" : "#areaTitle").focus();
+  window.scrollTo(0, 0);
+}
+function fillMeta() {
+  for (const input of document.querySelectorAll("[data-meta]")) input.value = data.meta[input.dataset.meta];
+}
+$("#formView").addEventListener("click", event => {
+  const button = event.target.closest("[data-area]");
+  if (!button || button.dataset.area === current) return;
+  current = button.dataset.area;
+  renderArea();
+  $("#areaTitle").focus();
+});
+$("#formView").addEventListener("input", event => {
+  const field = event.target;
+  const {meta, note, id, index, field: property} = field.dataset;
+  if (meta) data.meta[meta] = field.value;
+  if (note) data.notes[note] = field.value;
+  if (id) {
+    data.answers[id] ??= {};
+    const item = {...answer(id, index), [property]: field.value};
+    data.answers[id][index] = item;
+    const label = field.closest(".fields").querySelector("input").closest("label");
+    label.querySelector("span").textContent = item.state === "NA" ? "Justificación requerida" : "Referencia o ID";
+    label.querySelector("input").setAttribute("aria-invalid", String(item.state === "NA" && !item.reference.trim()));
+    refresh();
+  }
+  save();
+});
+$("#reportTab").addEventListener("click", () => showReport(true));
+$("#bottomReport").addEventListener("click", () => showReport(true));
+$("#formTab").addEventListener("click", () => showReport(false));
+$("#reset").addEventListener("click", () => {
+  if (!window.confirm("¿Borrar todos los estados, referencias y notas de esta evaluación?")) return;
+  data = empty();
+  current = areas[0].id;
+  fillMeta();
+  renderArea();
+  save();
+  $("#areaTitle").focus();
+});
+window.addEventListener("beforeprint", () => {
+  if ($("#report").hidden) report();
+  $("#report .reportDetails").open = true;
+});
+mountNav();
+fillMeta();
+renderArea();
+</script>
+</body>
+</html>
